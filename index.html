@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gusto Bistro | Digital Tabletop Menu & Order</title>
+  <meta name="description" content="Browse Gusto Bistro's premium menu, customize your order, and send it directly to the kitchen from your table.">
+  
+  <link rel="stylesheet" href="styles.css">
+  <!-- Lucide Icons for premium visual cues -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <!-- Sticky Header -->
+  <header class="glass-header">
+    <div class="container" style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem;">
+      <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <div style="background: var(--accent-gold); color: var(--bg-primary); width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-family: var(--font-serif); font-size: 1.25rem;">G</div>
+        <div>
+          <h1 style="font-size: 1.25rem; font-family: var(--font-serif); line-height: 1.1;">Gusto Bistro</h1>
+          <span style="font-size: 0.7rem; color: var(--accent-gold); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600;">Tabletop Menu</span>
+        </div>
+      </div>
+      
+      <!-- Table Status / Selector -->
+      <div id="table-badge-container" style="display: flex; align-items: center; gap: 0.5rem; background: var(--bg-card); border: 1px solid var(--border-color); padding: 0.4rem 0.85rem; border-radius: var(--radius-full);">
+        <i data-lucide="pocket" style="width: 14px; height: 14px; color: var(--accent-gold);"></i>
+        <span id="header-table-label" style="font-size: 0.8rem; font-weight: 700;">Scanning Table...</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-banner" style="background-image: url('assets/hero_banner.png');">
+    <div class="hero-content">
+      <span class="hero-subtitle">Welcome to Gusto Bistro</span>
+      <h2 class="hero-title">Artisan Culinary Craft</h2>
+      <p style="font-size: 0.85rem; color: var(--text-secondary); max-width: 450px;">Scan, order, and indulge. Freshly prepared dishes delivered straight to your table.</p>
+    </div>
+  </section>
+
+  <!-- Main Container -->
+  <main class="container">
+    
+    <!-- Controls (Search & Filters) -->
+    <div class="controls-panel">
+      <!-- Search Input -->
+      <div class="search-wrapper">
+        <i data-lucide="search" class="search-icon" style="width: 18px; height: 18px;"></i>
+        <input type="text" id="search-input" class="search-input" placeholder="Search menu (e.g. burger, lava)..." aria-label="Search menu">
+      </div>
+      
+      <!-- Dietary Filters -->
+      <div class="filters-wrapper">
+        <button class="filter-pill active" data-filter="all">
+          All Dishes
+        </button>
+        <button class="filter-pill" data-filter="veg">
+          <i data-lucide="leaf" style="width: 13px; height: 13px;"></i> Vegetarian
+        </button>
+        <button class="filter-pill" data-filter="spicy">
+          <i data-lucide="flame" style="width: 13px; height: 13px;"></i> Spicy
+        </button>
+        <button class="filter-pill" data-filter="gf">
+          <i data-lucide="award" style="width: 13px; height: 13px;"></i> Gluten-Free
+        </button>
+      </div>
+    </div>
+
+    <!-- Category Tabs Carousel -->
+    <div class="category-container" id="category-tabs">
+      <button class="category-tab active" data-category="all">All Categories</button>
+      <button class="category-tab" data-category="Appetizers">Appetizers</button>
+      <button class="category-tab" data-category="Main Course">Main Course</button>
+      <button class="category-tab" data-category="Desserts">Desserts</button>
+      <button class="category-tab" data-category="Drinks">Drinks</button>
+    </div>
+
+    <!-- Menu Grid -->
+    <div class="menu-grid" id="menu-grid">
+      <!-- Menu items injected dynamically via app.js -->
+      <div style="grid-column: 1/-1; text-align: center; padding: 3rem; color: var(--text-muted);">
+        <i data-lucide="loader" class="spin" style="margin: 0 auto 1rem; display: block; width: 24px; height: 24px;"></i>
+        Loading Gusto signature dishes...
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Floating Cart Bar -->
+  <div id="floating-cart-bar" class="floating-cart-bar">
+    <div class="cart-bar-details">
+      <span id="cart-bar-count" class="cart-bar-count">0 Items Selected</span>
+      <span id="cart-bar-total" class="cart-bar-total">$0.00</span>
+    </div>
+    <!-- Declarative Dialog Invocation: opens checkout-dialog as a modal -->
+    <button class="btn-view-cart" id="btn-open-cart">
+      View Order <i data-lucide="shopping-bag" style="width: 16px; height: 16px;"></i>
+    </button>
+  </div>
+
+  <!-- Cart / Checkout Modal Dialog -->
+  <dialog id="checkout-dialog" closedby="any" aria-labelledby="cart-title">
+    <div class="dialog-header">
+      <h3 id="cart-title" class="dialog-title">Your Order</h3>
+      <!-- Declarative dialog closing button -->
+      <button class="btn-close" id="btn-close-cart" aria-label="Close cart">
+        <i data-lucide="x" style="width: 18px; height: 18px;"></i>
+      </button>
+    </div>
+
+    <div id="cart-content">
+      <!-- Scrollable Cart Items List -->
+      <div class="cart-items-list" id="cart-items-list">
+        <!-- Dynamically rendered items -->
+      </div>
+
+      <!-- Checkout Form -->
+      <form id="checkout-form" class="checkout-form" method="dialog">
+        <!-- Table Number input (visible/editable only if table not set in URL) -->
+        <div class="form-group" id="form-group-table">
+          <label for="checkout-table">Table Number</label>
+          <select id="checkout-table" required>
+            <option value="" disabled selected>Select your table</option>
+            <option value="1">Table 1</option>
+            <option value="2">Table 2</option>
+            <option value="3">Table 3</option>
+            <option value="4">Table 4</option>
+            <option value="5">Table 5</option>
+            <option value="6">Table 6</option>
+            <option value="7">Table 7</option>
+            <option value="8">Table 8</option>
+            <option value="9">Table 9</option>
+            <option value="10">Table 10</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="checkout-name">Your Name</label>
+          <input type="text" id="checkout-name" placeholder="E.g., John Doe" required autocomplete="name">
+        </div>
+
+        <div class="form-group">
+          <label for="checkout-notes">Special Instructions</label>
+          <textarea id="checkout-notes" placeholder="E.g., No onions, extra ice, spice on the side..."></textarea>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="checkout-summary">
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span id="summary-subtotal">$0.00</span>
+          </div>
+          <div class="summary-row">
+            <span>Table Service</span>
+            <span style="color: var(--accent-emerald);">Free</span>
+          </div>
+          <div class="summary-row total">
+            <span>Total</span>
+            <span id="summary-total">$0.00</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit-order" id="btn-submit-order">
+          Send Order to Kitchen
+        </button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Live Order Tracking Dialog -->
+  <dialog id="status-dialog" closedby="any" aria-labelledby="status-title">
+    <div class="dialog-header">
+      <h3 id="status-title" class="dialog-title" style="display: flex; align-items: center; gap: 0.5rem;">
+        <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--accent-gold); animation: pulseGold 2s infinite;"></span>
+        Order Status
+      </h3>
+      <button class="btn-close" id="btn-close-status" aria-label="Close status screen">
+        <i data-lucide="x" style="width: 18px; height: 18px;"></i>
+      </button>
+    </div>
+
+    <div style="text-align: center; margin-bottom: 1.5rem;">
+      <div style="font-size: 0.85rem; color: var(--text-secondary);">Table <span id="status-table-number" style="font-weight:700; color:var(--accent-gold);">--</span> &bull; Order ID: <span id="status-order-id" style="font-family:monospace; color:var(--text-muted);">--</span></div>
+      <div id="status-customer-name" style="font-size: 1.1rem; font-weight: 700; margin-top: 0.25rem;">John Doe</div>
+    </div>
+
+    <!-- Timeline Progress -->
+    <div class="status-timeline">
+      <div class="status-step" id="step-received">
+        <span class="status-name">Order Sent</span>
+        <span class="status-time" id="time-received">Just now</span>
+      </div>
+      <div class="status-step" id="step-preparing">
+        <span class="status-name">Preparing in Kitchen</span>
+        <span class="status-time" id="time-preparing">Pending</span>
+      </div>
+      <div class="status-step" id="step-served">
+        <span class="status-name">Served!</span>
+        <span class="status-time" id="time-served">Pending</span>
+      </div>
+    </div>
+
+    <div style="background: var(--bg-card); border: 1px solid var(--border-color); padding: 1rem; border-radius: var(--radius-md); font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4;">
+      <p style="font-weight: 600; color: var(--text-primary); margin-bottom: 0.25rem;">Live Sync Active</p>
+      Your server will update the screen as the kitchen prepares your items. Keep this window open.
+    </div>
+  </dialog>
+
+  <!-- Client-side Logic -->
+  <script src="app.js"></script>
+
+  <!-- Polyfills for older browsers -->
+  <script type="module">
+    // Invoker commands & Popover polyfills for maximum browser compatibility
+    if (!('commandForElement' in HTMLButtonElement.prototype)) {
+      import('https://cdn.jsdelivr.net/npm/invokers-polyfill@latest/dist/index.min.js')
+        .then(() => console.log('Invoker Commands Polyfill loaded.'))
+        .catch(err => console.error('Failed to load invokers-polyfill:', err));
+    }
+    if (!('popover' in HTMLElement.prototype)) {
+      import('https://unpkg.com/@oddbird/popover-polyfill')
+        .then(() => console.log('Popover Polyfill loaded.'))
+        .catch(err => console.error('Failed to load popover-polyfill:', err));
+    }
+  </script>
+</body>
+</html>
